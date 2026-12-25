@@ -1,23 +1,43 @@
+"""Funniest one-line world prediction for 2030.
+
+The joke is a deposit dispute turned into public theatre: the landlord
+livestreams refunds and makes each tenant explain every stain before he
+pays. The narrator's first stain is a curry mark on the ceiling, and the
+explanation explains nothing.
+"""
+
 import os
-from pathlib import Path
 
-LINE = "By 2030, Mum's doorbell won't let me in for Sunday lunch until I return the Tupperware from 2026; in Dad's voice: 'Tupperware first.'"
+LINE = (
+    "In 2030, landlord Mr Doyle will livestream deposit refunds and "
+    "make tenants explain each stain before he pays; mine opens: "
+    "'2026. Curry. Ceiling. Still unexplained.'"
+)
 
 
-def main():
+def write_entry():
     targets = []
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if out_dir:
-        targets.append(Path(out_dir) / "entry.txt")
-    targets.append(Path("/output/entry.txt"))
-    targets.append(Path("output/entry.txt"))
-    for target in targets:
+        targets.append(os.path.join(out_dir, "entry.txt"))
+    targets.append("/output/entry.txt")
+    targets.append(os.path.join(".", "output", "entry.txt"))
+
+    written = 0
+    for path in targets:
         try:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(LINE + "\n", encoding="utf-8")
+            parent = os.path.dirname(path)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(LINE + "\n")
+            written += 1
         except OSError:
             continue
+    return written
 
 
 if __name__ == "__main__":
-    main()
+    assert 1 <= len(LINE) <= 180, len(LINE)
+    write_entry()
+    print(LINE)
